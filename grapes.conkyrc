@@ -1,0 +1,54 @@
+-- conky-grapes, fixed layout: everything is drawn by grapes.lua.
+-- Colours and other options: settings.lua (see the defaults in grapes.lua).
+
+---------- placement: edit these values, or run ./configure.py, which asks ----
+local pos_x = 50     -- left edge, pixels from the left of the screen
+local pos_y = 70     -- top edge, pixels from the top of the screen
+local scale = 100    -- size in percent, 100 = design size of 512 x 598 px
+-----------------------------------------------------------------------------
+
+-- canvas of grapes.lua (BASE_W, BASE_H) at the chosen scale
+local width = math.ceil(512 * scale / 100)
+local height = math.ceil(598 * scale / 100)
+
+conky.config = {
+    background = false,
+    update_interval = 1,
+    cpu_avg_samples = 2,
+    net_avg_samples = 2,
+    diskio_avg_samples = 2,
+    double_buffer = true,
+    no_buffers = true,
+    text_buffer_size = 2048,
+
+    -- transparent window on the desktop
+    own_window = true,
+    own_window_class = 'Conky',
+    own_window_type = 'desktop',
+    own_window_transparent = true,
+    own_window_argb_visual = true,
+    own_window_argb_value = 0,
+    own_window_hints = 'undecorated,sticky,skip_taskbar,skip_pager,below',
+
+    border_inner_margin = 0,
+    border_outer_margin = 0,
+    minimum_width = width,
+    minimum_height = height,
+    maximum_width = width,
+    alignment = 'top_left',
+    gap_x = pos_x,
+    gap_y = pos_y,
+
+    draw_shades = false,
+    draw_outline = false,
+    draw_borders = false,
+    draw_graph_borders = false,
+
+    lua_load = '~/.conky/conky-grapes/grapes.lua',
+    -- the scale is handed to grapes.lua, so window and drawing always match
+    lua_draw_hook_pre = 'conky_main ' .. scale,
+};
+
+-- Nothing is shown here. The hidden objects make conky collect the process
+-- lists (top, top_mem, top_io) that grapes.lua reads.
+conky.text = [[${if_match 0 == 1}${top name 1}${top_mem name 1}${top_io name 1}${endif}]];
